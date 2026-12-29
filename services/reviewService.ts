@@ -32,10 +32,15 @@ const saveReviewWords = (words: ReviewWord[]): void => {
 
 export const addWordsToReview = (newWords: VocabularyWord[]): void => {
     const existingWords = getAllReviewWords();
-    const existingWordSet = new Set(existingWords.map(w => w.word.toLowerCase()));
+    const seen = new Set(existingWords.map(w => w.word.toLowerCase()));
 
     const wordsToAdd = newWords
-        .filter(nw => !existingWordSet.has(nw.word.toLowerCase()))
+        .filter((nw) => {
+            const key = nw.word.toLowerCase();
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        })
         .map((word): ReviewWord => ({
             ...word,
             level: 0,
