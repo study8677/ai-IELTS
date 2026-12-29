@@ -6,13 +6,15 @@ const intervals: number[] = [1, 3, 7, 14, 30, 90, 180];
 
 const getTodayIsoString = (): string => {
     const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    return today.toISOString().split('T')[0];
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${today.getFullYear()}-${month}-${day}`;
 };
 
 const addDays = (date: string, days: number): string => {
+    // The input is already a local calendar label. Keep date arithmetic independent of DST.
     const result = new Date(date);
-    result.setDate(result.getDate() + days);
+    result.setUTCDate(result.getUTCDate() + days);
     return result.toISOString().split('T')[0];
 };
 
