@@ -3,6 +3,7 @@ import Card from './common/Card';
 import LoadingSpinner from './common/LoadingSpinner';
 import { WritingTask, WritingFeedback } from '../types';
 import { generateWritingTask, analyzeWriting } from '../services/geminiService';
+import { applyEssayDraftChange } from './writingDraftState';
 
 const WritingAssistant: React.FC = () => {
   const [task, setTask] = useState<WritingTask | null>(null);
@@ -46,6 +47,12 @@ const WritingAssistant: React.FC = () => {
     }
   };
 
+  const handleEssayChange = (nextEssay: string) => {
+    const next = applyEssayDraftChange(nextEssay, essay, feedback);
+    setEssay(next.essay);
+    setFeedback(next.feedback);
+  };
+
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     fetchTask();
@@ -80,7 +87,7 @@ const WritingAssistant: React.FC = () => {
           <Card className="mb-8">
             <textarea
               value={essay}
-              onChange={(e) => setEssay(e.target.value)}
+              onChange={(e) => handleEssayChange(e.target.value)}
               placeholder="在此撰写您的作文..."
               className="w-full h-80 p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
               disabled={isAnalyzing}
