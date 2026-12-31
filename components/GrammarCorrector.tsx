@@ -3,6 +3,7 @@ import Card from './common/Card';
 import LoadingSpinner from './common/LoadingSpinner';
 import type { GrammarCorrection } from '../types';
 import { correctGrammar } from '../services/geminiService';
+import { applyGrammarTextChange } from './grammarDraftState';
 
 const GrammarCorrector: React.FC = () => {
   const [text, setText] = useState<string>('');
@@ -10,8 +11,16 @@ const GrammarCorrector: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
+  const handleTextChange = (nextText: string) => {
+    const next = applyGrammarTextChange({ text, correction, error }, nextText);
+    setText(next.text);
+    setCorrection(next.correction);
+    setError(next.error);
+  };
+
   const handleCheck = async () => {
     if (!text.trim()) {
+      setCorrection(null);
       setError('请输入文本进行检查。');
       return;
     }
@@ -37,7 +46,7 @@ const GrammarCorrector: React.FC = () => {
       <Card className="mb-8">
         <textarea
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => handleTextChange(e.target.value)}
           placeholder="在此输入或粘贴您的文本..."
           className="w-full h-40 p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
           disabled={isLoading}
